@@ -1,0 +1,9 @@
+{
+  "name": "wa-qr-onboarding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scan a WhatsApp QR to auto-create an account and use the n8n + WAHA AI agent",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
