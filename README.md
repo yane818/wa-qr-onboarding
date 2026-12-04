@@ -1,61 +1,44 @@
-# ربط WhatsApp بالمساعد الذكي (n8n + WAHA) عبر QR
+# Connexion WhatsApp → Assistant IA (n8n + WAHA) par QR code
 
-الزبون كيدخل للصفحة ← كيسكاني QR بـ WhatsApp ← الحساب كيتصاوب أوتوماتيكيًا ← الـ workflow ديال n8n (AI Agent) كيولّي يجاوب على الرسائل.
+Chaque visiteur ouvre la page, scanne **son propre** QR code avec WhatsApp, et son compte est créé automatiquement. L'assistant IA (workflow n8n) répond ensuite sur **son** numéro. Interface en français avec bouton العربية.
 
-## كيفاش خدام
+## Fonctionnement
 
 ```
-المتصفح (HTML/CSS/JS)  →  server.js (Node, نفس الكونتينر)  →  WAHA API
-                                                     ↓ webhooks
-                                          n8n  (WAHA Trigger → AI Agent)
+Navigateur ──► app (server.js) ──► waha-1 … waha-N   (WAHA Core, 1 numéro par conteneur)
+                    ▲    │ /hook/i  (événements, session renommée)
+                    │    ▼
+   n8n ── /waha ────┘   n8n "WAHA Trigger"
 ```
 
-- الـ `WAHA_API_KEY` كيبقى فالسيرفر، عمرو ما كيوصل للمتصفح.
-- الحسابات كيتسجلو فـ `data/accounts.json` (السمية، الرقم، التاريخ، الحالة).
-- كاين حتى "ربط بالرقم" (pairing code) للي فاتح الصفحة من التيليفون وما يقدرش يسكاني.
+- WAHA Core n'accepte qu'une session (`default`) par conteneur → on lance **N conteneurs** = N numéros.
+- Chaque compte reçoit une session virtuelle unique (ex. `u3f9a1c2e`). L'app renomme `default` → `u3f9a1c2e` dans les événements envoyés à n8n.
+- `/waha` est un proxy compatible WAHA : n8n envoie `session: u3f9a1c2e`, l'app route vers le bon conteneur. Le workflow n'a rien à changer (il utilise déjà `{{ $('WAHA Trigger').item.json.session }}`).
+- Les URL des vocaux sont réécrites vers `PUBLIC_URL/waha/files/<i>/...` pour que le nœud "Download Voice" fonctionne.
+- Si toutes les places sont prises, la page affiche « Toutes les places sont prises ». Une place se libère quand l'utilisateur se déconnecte, ou s'il retire l'appareil depuis son téléphone.
 
-## مهم: WAHA Core
+## Déploiement Coolify (Docker Compose)
 
-WAHA Core كتسمح غير بجلسة وحدة (`default`) ← **رقم WhatsApp واحد فقط** يقدر يكون مربوط فنفس الوقت.
-إلا شي واحد مربوط، الآخرين كيشوفو "الخدمة مشغولة". باش كل زبون يربط الرقم ديالو، خاصك WAHA Plus، ومن بعد بدّل `WAHA_MULTI=true`.
+1. Ressource → **Build Pack : Docker Compose**, fichier `/docker-compose.yml`.
+2. Domaine du service **app** : `https://qr.smartiadev.cloud` (port 3000).
+3. Variables : `PUBLIC_URL`, `WAHA_API_KEY`, `N8N_WEBHOOK_URL` (voir `.env.example`).
+4. Deploy.
 
-## النشر فـ Coolify
+Nombre de places : `node gen-compose.js 8` (8 par défaut, ~150–300 Mo de RAM par conteneur WAHA NOWEB).
 
-1. حط هاد الملفات فـ repo على GitHub (خاص ولا عام).
-2. فـ Coolify: **+ New ← Application ← (Private/Public) Repository** ← اختار الـ repo.
-3. **Build Pack: Dockerfile**، و **Port: 3000**.
-4. **Domains**: مثلا `https://qr.smartiadev.cloud` (زيد A record فالـ DNS كيشير للسيرفر).
-5. **Environment Variables**:
+## Dans n8n
 
-| المتغير | المثال | الشرح |
+- Credential **WAHA account** → Host URL : `https://qr.smartiadev.cloud/waha` (même API key).
+- Activer le workflow (**Publish / Active**).
+
+## API
+
+| Méthode | Chemin | Rôle |
 |---|---|---|
-| `WAHA_URL` | `https://waha.smartiadev.cloud` | عنوان WAHA |
-| `WAHA_API_KEY` | `...` | نفس المفتاح ديال WAHA (`WAHA_API_KEY`) |
-| `WAHA_SESSION` | `default` | اسم الجلسة |
-| `WAHA_MULTI` | `false` | `true` غير مع WAHA Plus |
-| `N8N_WEBHOOK_URL` | `https://n8n.smartiadev.cloud/webhook/.../waha` | **Production URL** ديال node "WAHA Trigger" |
-
-6. **Persistent Storage**: زيد volume على `/app/data` باش الحسابات ما يمشيوش مع كل deploy.
-7. **Deploy**.
-
-## فـ n8n
-
-- فعّل الـ workflow (**Publish / Active**) باش الـ Production webhook يخدم.
-- إلا خدمتي بـ WAHA Plus (بزاف ديال الأرقام): فـ nodes ديال الإرسال (Send Seen / Typing / Send Text) بدّل الـ Session لـ
-  `{{ $('WAHA Trigger').item.json.session }}` باش يجاوب من نفس الرقم اللي جاتو الرسالة.
-
-## API (داخلي)
-
-| Method | Path | الدور |
-|---|---|---|
-| POST | `/api/connect` | كيصاوب الحساب + كيشعل الجلسة |
-| GET | `/api/status` | الحالة + QR (base64) |
-| POST | `/api/pair` | كود الربط بالرقم |
-| POST | `/api/logout` | فصل الرقم |
-| GET | `/health` | healthcheck |
-
-## تجربة محليًا
-
-```bash
-WAHA_URL=http://localhost:3000 WAHA_API_KEY=xxx PORT=8080 node server.js
-```
+| POST | `/api/connect` | crée le compte + réserve un conteneur libre |
+| GET | `/api/status` | statut + QR (base64) |
+| POST | `/api/pair` | code de connexion par numéro |
+| POST | `/api/logout` | déconnecte et libère la place |
+| GET | `/api/config` | places libres / total |
+| POST | `/hook/:i?k=…` | événements des conteneurs WAHA (interne) |
+| * | `/waha/*` | proxy WAHA pour n8n (header `X-Api-Key`) |

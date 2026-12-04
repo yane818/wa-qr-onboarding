@@ -1,0 +1,177 @@
+# Généré par: node gen-compose.js 8
+# 1 conteneur WAHA Core = 1 numéro WhatsApp. Pour changer le nombre de places: node gen-compose.js <N>
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      - SERVICE_FQDN_APP_3000
+      - PUBLIC_URL=${PUBLIC_URL}
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - WAHA_POOL_SIZE=8
+      - WAHA_POOL_TEMPLATE=http://waha-{i}:3000
+      - APP_INTERNAL_URL=http://app:3000
+    volumes:
+      - app-data:/app/data
+    depends_on:
+      - waha-1
+      - waha-2
+      - waha-3
+      - waha-4
+      - waha-5
+      - waha-6
+      - waha-7
+      - waha-8
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  waha-1:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-1-sessions:/app/.sessions
+      - waha-1-media:/app/.media
+
+  waha-2:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-2-sessions:/app/.sessions
+      - waha-2-media:/app/.media
+
+  waha-3:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-3-sessions:/app/.sessions
+      - waha-3-media:/app/.media
+
+  waha-4:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-4-sessions:/app/.sessions
+      - waha-4-media:/app/.media
+
+  waha-5:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-5-sessions:/app/.sessions
+      - waha-5-media:/app/.media
+
+  waha-6:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-6-sessions:/app/.sessions
+      - waha-6-media:/app/.media
+
+  waha-7:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-7-sessions:/app/.sessions
+      - waha-7-media:/app/.media
+
+  waha-8:
+    image: devlikeapro/waha:latest
+    restart: unless-stopped
+    mem_limit: 400m
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_PRINT_QR=False
+      - WAHA_LOG_LEVEL=warn
+      - WAHA_DASHBOARD_ENABLED=False
+      - WHATSAPP_SWAGGER_ENABLED=False
+    volumes:
+      - waha-8-sessions:/app/.sessions
+      - waha-8-media:/app/.media
+
+volumes:
+  app-data:
+  waha-1-sessions:
+  waha-1-media:
+  waha-2-sessions:
+  waha-2-media:
+  waha-3-sessions:
+  waha-3-media:
+  waha-4-sessions:
+  waha-4-media:
+  waha-5-sessions:
+  waha-5-media:
+  waha-6-sessions:
+  waha-6-media:
+  waha-7-sessions:
+  waha-7-media:
+  waha-8-sessions:
+  waha-8-media:
