@@ -16,7 +16,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   background:
     radial-gradient(1200px 500px at 100% -10%, #d9efe3 0%, transparent 60%),
     radial-gradient(900px 400px at -10% 110%, #e6efe9 0%, transparent 60%),
@@ -29,12 +29,23 @@ body {
 .shell { max-width: 460px; margin: 0 auto; padding: 28px 18px 40px; }
 
 .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.brand-text { flex: 1; min-width: 0; }
+[dir="rtl"] body, html[dir="rtl"] body { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, Tahoma, sans-serif; }
+.lang {
+  font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; flex: none;
+  border: 1px solid var(--line); background: #fff; color: var(--brand);
+  padding: 7px 12px; border-radius: 999px;
+}
+.lang:hover { border-color: var(--accent); }
+.steps li b { font-weight: 500; }
+.slots { margin: 12px 0 0; font-size: .85rem; color: #137a47; background: #e5f6ec; padding: 6px 12px; border-radius: 999px; display: inline-block; }
+.slots.none { color: var(--warn); background: #fdf3e2; }
 .logo {
   width: 52px; height: 52px; border-radius: 14px; flex: none;
   display: grid; place-items: center;
   background: var(--brand); color: #7ff0b3;
 }
-h1 { font-size: 1.25rem; margin: 0; font-weight: 700; }
+h1 { font-size: 1.15rem; margin: 0; font-weight: 700; }
 h2 { font-size: 1.15rem; margin: 0 0 6px; font-weight: 700; }
 .sub, .muted { color: var(--muted); margin: 0; font-size: .95rem; }
 

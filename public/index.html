@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ربط WhatsApp بالمساعد الذكي</title>
+  <title>Connectez WhatsApp à l'assistant IA</title>
   <meta name="theme-color" content="#0b3d2e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -16,75 +16,77 @@
       <div class="logo" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="28" height="28"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.2-.6-.4Z"/></svg>
       </div>
-      <div>
-        <h1>المساعد الذكي على WhatsApp</h1>
-        <p class="sub">سكاني الكود، والحساب ديالك كيتصاوب أوتوماتيكيًا</p>
+      <div class="brand-text">
+        <h1 data-i18n="title">L'assistant IA sur WhatsApp</h1>
+        <p class="sub" data-i18n="subtitle">Scannez le code, votre compte est créé automatiquement</p>
       </div>
+      <button class="lang" id="lang-btn" type="button" aria-label="Langue">العربية</button>
     </header>
 
-    <ol class="steps" aria-label="المراحل">
-      <li data-step="start" class="active"><span>1</span>البداية</li>
-      <li data-step="scan"><span>2</span>السكان</li>
-      <li data-step="done"><span>3</span>مفعّل</li>
+    <ol class="steps">
+      <li class="active"><span>1</span><b data-i18n="step1">Début</b></li>
+      <li><span>2</span><b data-i18n="step2">Scan</b></li>
+      <li><span>3</span><b data-i18n="step3">Activé</b></li>
     </ol>
 
     <!-- Step 1 -->
     <section class="card" id="view-start">
-      <h2>ابدأ دابا</h2>
-      <p class="muted">دخّل سميتك (اختياري) وضغط على الزر. غادي يبان ليك QR تسكانيه بـ WhatsApp ديالك.</p>
+      <h2 data-i18n="startTitle">Commencez maintenant</h2>
+      <p class="muted" data-i18n="startText">Entrez votre nom (facultatif) puis cliquez sur le bouton. Un QR code s'affichera : scannez-le avec votre WhatsApp.</p>
       <form id="start-form" autocomplete="on">
-        <label for="name">السمية</label>
-        <input id="name" name="name" type="text" maxlength="60" placeholder="مثلا: كمال" />
+        <label for="name" data-i18n="nameLabel">Nom</label>
+        <input id="name" name="name" type="text" maxlength="60" data-i18n-ph="namePh" placeholder="Ex. : Kamal" />
         <button type="submit" class="btn primary" id="start-btn">
-          <span class="btn-label">ولّد QR ديالي</span>
+          <span class="btn-label" data-i18n="startBtn">Générer mon QR code</span>
           <span class="spinner" hidden></span>
         </button>
       </form>
+      <p class="slots" id="slots" hidden></p>
       <ul class="perks">
-        <li>ردود أوتوماتيكية بالذكاء الاصطناعي على الرسائل</li>
-        <li>كيفهم الرسائل الصوتية</li>
-        <li>بلا تطبيق إضافي، غير WhatsApp ديالك</li>
+        <li data-i18n="perk1">Réponses automatiques par IA à vos messages</li>
+        <li data-i18n="perk2">Comprend les messages vocaux</li>
+        <li data-i18n="perk3">Aucune application à installer, juste votre WhatsApp</li>
       </ul>
     </section>
 
     <!-- Step 2 -->
     <section class="card" id="view-scan" hidden>
       <div class="tabs" role="tablist">
-        <button role="tab" class="tab active" data-tab="qr" aria-selected="true">سكان QR</button>
-        <button role="tab" class="tab" data-tab="code" aria-selected="false">كود بالرقم</button>
+        <button role="tab" class="tab active" data-tab="qr" aria-selected="true" data-i18n="tabQr">Scanner le QR</button>
+        <button role="tab" class="tab" data-tab="code" aria-selected="false" data-i18n="tabCode">Code par numéro</button>
       </div>
 
       <div class="tab-panel" id="panel-qr">
         <div class="qr-frame">
-          <img id="qr-img" alt="QR ديال WhatsApp" hidden />
+          <img id="qr-img" alt="QR WhatsApp" hidden />
           <div class="qr-placeholder" id="qr-wait">
             <span class="spinner dark"></span>
-            <p id="qr-wait-text">كنوجدو الكود…</p>
+            <p id="qr-wait-text" data-i18n="qrLoading">Préparation du code…</p>
           </div>
         </div>
-        <p class="refresh-note">الكود كيتبدل كل شوية بوحدو، ما تسدش الصفحة.</p>
+        <p class="refresh-note" data-i18n="qrNote">Le code se renouvelle automatiquement, ne fermez pas la page.</p>
         <ol class="howto">
-          <li>حل <b>WhatsApp</b> فالتيليفون</li>
-          <li>سير لـ <b>الإعدادات ← الأجهزة المرتبطة</b></li>
-          <li>ضغط <b>ربط جهاز</b> وسكاني الكود</li>
+          <li data-i18n-html="how1">Ouvrez <b>WhatsApp</b> sur votre téléphone</li>
+          <li data-i18n-html="how2">Allez dans <b>Paramètres → Appareils connectés</b></li>
+          <li data-i18n-html="how3">Touchez <b>Connecter un appareil</b> et scannez le code</li>
         </ol>
       </div>
 
       <div class="tab-panel" id="panel-code" hidden>
-        <p class="muted">إلا كنتي فاتح هاد الصفحة من نفس التيليفون، استعمل الرقم بلاصة QR.</p>
+        <p class="muted" data-i18n="codeIntro">Si vous ouvrez cette page sur le même téléphone, utilisez votre numéro à la place du QR.</p>
         <form id="pair-form">
-          <label for="phone">رقم WhatsApp (مع رمز البلد)</label>
+          <label for="phone" data-i18n="phoneLabel">Numéro WhatsApp (avec l'indicatif du pays)</label>
           <input id="phone" type="tel" inputmode="tel" dir="ltr" placeholder="212612345678" required />
-          <button class="btn primary" type="submit"><span class="btn-label">عطيني الكود</span><span class="spinner" hidden></span></button>
+          <button class="btn primary" type="submit"><span class="btn-label" data-i18n="codeBtn">Obtenir le code</span><span class="spinner" hidden></span></button>
         </form>
         <div class="pair-code" id="pair-code" hidden>
-          <p class="muted">دخّل هاد الكود فـ WhatsApp ← الأجهزة المرتبطة ← ربط برقم الهاتف:</p>
+          <p class="muted" data-i18n="codeHelp">Saisissez ce code dans WhatsApp → Appareils connectés → Connecter avec le numéro de téléphone :</p>
           <div class="code" id="pair-code-value" dir="ltr"></div>
-          <button class="btn ghost small" id="copy-code" type="button">نسخ</button>
+          <button class="btn ghost small" id="copy-code" type="button" data-i18n="copy">Copier</button>
         </div>
       </div>
 
-      <button class="btn link" id="cancel-btn" type="button">إلغاء</button>
+      <button class="btn link" id="cancel-btn" type="button" data-i18n="cancel">Annuler</button>
     </section>
 
     <!-- Step 3 -->
@@ -92,23 +94,23 @@
       <div class="check" aria-hidden="true">
         <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
       </div>
-      <h2>الحساب ديالك مفعّل</h2>
-      <p class="muted">المساعد الذكي ولّا كيجاوب على الرسائل ديال WhatsApp ديالك.</p>
+      <h2 data-i18n="doneTitle">Votre compte est activé</h2>
+      <p class="muted" data-i18n="doneText">L'assistant IA répond désormais aux messages de votre WhatsApp.</p>
       <dl class="info">
-        <div><dt>السمية</dt><dd id="acc-name">—</dd></div>
-        <div><dt>الرقم</dt><dd id="acc-phone" dir="ltr">—</dd></div>
-        <div><dt>الحالة</dt><dd><span class="pill" id="acc-status">متصل</span></dd></div>
+        <div><dt data-i18n="nameLabel">Nom</dt><dd id="acc-name">—</dd></div>
+        <div><dt data-i18n="numberLabel">Numéro</dt><dd id="acc-phone" dir="ltr">—</dd></div>
+        <div><dt data-i18n="statusLabel">Statut</dt><dd><span class="pill" data-i18n="connected">Connecté</span></dd></div>
       </dl>
       <button class="btn danger" id="logout-btn" type="button">
-        <span class="btn-label">فصل الرقم</span><span class="spinner" hidden></span>
+        <span class="btn-label" data-i18n="logout">Déconnecter mon numéro</span><span class="spinner" hidden></span>
       </button>
     </section>
 
-    <!-- Busy (WAHA Core: one number only) -->
+    <!-- No free slot -->
     <section class="card warn" id="view-busy" hidden>
-      <h2>الخدمة مشغولة دابا</h2>
-      <p class="muted">كاين رقم آخر مربوط بالمساعد فهاد اللحظة. عاود جرب من بعد شوية.</p>
-      <button class="btn ghost" id="retry-btn" type="button">عاود جرب</button>
+      <h2 data-i18n="fullTitle">Toutes les places sont prises</h2>
+      <p class="muted" data-i18n="fullText">Tous les emplacements WhatsApp sont occupés pour le moment. Réessayez un peu plus tard.</p>
+      <button class="btn ghost" id="retry-btn" type="button" data-i18n="retry">Réessayer</button>
     </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
