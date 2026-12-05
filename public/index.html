@@ -95,12 +95,22 @@
         <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
       </div>
       <h2 data-i18n="doneTitle">Votre compte est activé</h2>
-      <p class="muted" data-i18n="doneText">L'assistant IA répond désormais aux messages de votre WhatsApp.</p>
+      <p class="muted" data-i18n="doneText">Votre WhatsApp est connecté. L'assistant IA répondra uniquement aux contacts que vous autorisez.</p>
       <dl class="info">
         <div><dt data-i18n="nameLabel">Nom</dt><dd id="acc-name">—</dd></div>
         <div><dt data-i18n="numberLabel">Numéro</dt><dd id="acc-phone" dir="ltr">—</dd></div>
         <div><dt data-i18n="statusLabel">Statut</dt><dd><span class="pill" data-i18n="connected">Connecté</span></dd></div>
       </dl>
+      <div class="contacts">
+        <h3 data-i18n="ctTitle">Avec qui l'IA peut parler</h3>
+        <p class="muted small" data-i18n-html="ctHelp">Par défaut, l'IA ne répond à personne. Dans une conversation WhatsApp, écrivez <b>#start</b> pour activer l'IA avec ce client, ou <b>#stop</b> pour l'arrêter. Votre message est supprimé automatiquement.</p>
+        <form id="ct-form" class="ct-form">
+          <input id="ct-phone" type="tel" inputmode="tel" dir="ltr" placeholder="212612345678" required />
+          <button class="btn primary small" type="submit" data-i18n="ctAllow">Autoriser</button>
+        </form>
+        <ul class="ct-list" id="ct-list"></ul>
+        <p class="muted small ct-empty" id="ct-empty" data-i18n="ctEmpty">Aucun contact pour l'instant.</p>
+      </div>
       <button class="btn danger" id="logout-btn" type="button">
         <span class="btn-label" data-i18n="logout">Déconnecter mon numéro</span><span class="spinner" hidden></span>
       </button>

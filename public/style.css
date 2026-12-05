@@ -154,3 +154,23 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(31,164,99,
 .foot { text-align: center; color: #9aaba4; font-size: .8rem; margin-top: 22px; }
 
 [hidden] { display: none !important; }
+
+/* contacts panel */
+.contacts { margin-top: 20px; text-align: start; border-top: 1px solid var(--line); padding-top: 16px; }
+.contacts h3 { font-size: 1rem; margin: 0 0 4px; }
+.small { font-size: .85rem; }
+.ct-form { display: flex; gap: 8px; margin: 12px 0 8px; }
+.ct-form input { flex: 1; min-width: 0; padding: 9px 12px; }
+.ct-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; max-height: 320px; overflow: auto; }
+.ct-list li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.ct-who { flex: 1; min-width: 0; }
+.ct-who b { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-who span { font-size: .78rem; color: var(--muted); }
+.badge { font-size: .75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge.on { background: #e5f6ec; color: #137a47; }
+.badge.off { background: #f1f3f2; color: var(--muted); }
+.badge.wait { background: #fdf3e2; color: var(--warn); }
+.ct-toggle { font: inherit; font-size: .8rem; font-weight: 600; border: 0; border-radius: 9px; padding: 6px 10px; cursor: pointer; }
+.ct-toggle.start { background: var(--accent); color: #fff; }
+.ct-toggle.stop { background: #fbeceb; color: var(--danger); }
+.ct-empty { margin-top: 8px; }

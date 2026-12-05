@@ -33,7 +33,7 @@
       codeHelp: 'Saisissez ce code dans WhatsApp → Appareils connectés → Connecter avec le numéro de téléphone :',
       copy: 'Copier', cancel: 'Annuler',
       doneTitle: 'Votre compte est activé',
-      doneText: "L'assistant IA répond désormais aux messages de votre WhatsApp.",
+      doneText: "Votre WhatsApp est connecté. L'assistant IA répondra uniquement aux contacts que vous autorisez.",
       numberLabel: 'Numéro', statusLabel: 'Statut', connected: 'Connecté',
       logout: 'Déconnecter mon numéro',
       fullTitle: 'Toutes les places sont prises',
@@ -45,6 +45,11 @@
       tError: 'Une erreur est survenue, réessayez.', tCopied: 'Code copié', tCopyFail: 'Copie impossible, recopiez-le à la main',
       tLoggedOut: 'Numéro déconnecté', confirmLogout: "Voulez-vous vraiment déconnecter votre numéro de l'assistant ?",
       other: 'العربية',
+      ctTitle: "Avec qui l'IA peut parler",
+      ctHelp: "Par défaut, l'IA ne répond à personne. Dans une conversation WhatsApp, écrivez <b>#start</b> pour activer l'IA avec ce client, ou <b>#stop</b> pour l'arrêter. Votre message est supprimé automatiquement.",
+      ctAllow: 'Autoriser', ctEmpty: "Aucun contact pour l'instant.",
+      ctOn: 'IA active', ctOff: 'IA arrêtée', ctWait: 'Attend une réponse',
+      ctStart: 'Activer', ctStop: 'Arrêter', tCtSaved: 'Contact mis à jour',
     },
     ar: {
       pageTitle: 'اربط واتساب بالمساعد الذكي',
@@ -71,7 +76,7 @@
       codeHelp: 'أدخل هذا الرمز في واتساب ← الأجهزة المرتبطة ← الربط برقم الهاتف:',
       copy: 'نسخ', cancel: 'إلغاء',
       doneTitle: 'تم تفعيل حسابك',
-      doneText: 'المساعد الذكي يرد الآن على رسائل واتساب الخاصة بك.',
+      doneText: 'تم ربط واتساب. سيرد المساعد الذكي فقط على جهات الاتصال التي تسمح لها.',
       numberLabel: 'الرقم', statusLabel: 'الحالة', connected: 'متصل',
       logout: 'فصل رقمي',
       fullTitle: 'كل الأماكن مشغولة',
@@ -83,6 +88,11 @@
       tError: 'حدث خطأ، أعد المحاولة.', tCopied: 'تم نسخ الرمز', tCopyFail: 'تعذّر النسخ، اكتبه يدويًا',
       tLoggedOut: 'تم فصل الرقم', confirmLogout: 'هل تريد فعلًا فصل رقمك عن المساعد؟',
       other: 'Français',
+      ctTitle: 'مع من يمكن للذكاء الاصطناعي أن يتحدث',
+      ctHelp: 'افتراضيًا لا يرد الذكاء الاصطناعي على أحد. داخل محادثة واتساب اكتب <b dir="ltr">#start</b> لتفعيله مع هذا العميل، أو <b dir="ltr">#stop</b> لإيقافه. تُحذف رسالتك تلقائيًا.',
+      ctAllow: 'سماح', ctEmpty: 'لا توجد جهات اتصال بعد.',
+      ctOn: 'الذكاء مفعّل', ctOff: 'الذكاء متوقف', ctWait: 'ينتظر ردًا',
+      ctStart: 'تفعيل', ctStop: 'إيقاف', tCtSaved: 'تم تحديث جهة الاتصال',
     },
   };
   const store = {
@@ -104,6 +114,7 @@
     document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     $('#lang-btn').textContent = t('other');
     renderSlots();
+    if (typeof renderContacts === 'function' && contacts.length) renderContacts();
   }
   $('#lang-btn').addEventListener('click', () => {
     lang = lang === 'fr' ? 'ar' : 'fr';
@@ -177,7 +188,56 @@
     $('#acc-name').textContent = (acc && acc.name) || '—';
     $('#acc-phone').textContent = (acc && acc.phone) || '—';
     show('done');
+    loadContacts();
+    clearInterval(ctTimer);
+    ctTimer = setInterval(() => { if (!$('#view-done').hidden && !document.hidden) loadContacts(); }, 5000);
   }
+
+  // ---------- contacts the AI may talk to ----------
+  let ctTimer = null;
+  let contacts = [];
+  const fmtChat = (id) => { const n = String(id).split('@')[0]; return /@c\.us$/.test(id) ? '+' + n : n; };
+  async function loadContacts() {
+    try {
+      const r = await call('GET', '/api/contacts');
+      if (r.status === 200) { contacts = r.data.contacts || []; renderContacts(); }
+    } catch (_) {}
+  }
+  function renderContacts() {
+    const ul = $('#ct-list');
+    ul.innerHTML = '';
+    $('#ct-empty').hidden = contacts.length > 0;
+    for (const c of contacts) {
+      const li = document.createElement('li');
+      const who = document.createElement('div'); who.className = 'ct-who';
+      const b = document.createElement('b'); b.textContent = c.name || fmtChat(c.chatId); if (!c.name) b.dir = 'ltr';
+      const sp = document.createElement('span'); sp.dir = 'ltr'; sp.textContent = c.name ? fmtChat(c.chatId) : '';
+      who.append(b, sp);
+      const badge = document.createElement('span');
+      const state = c.allowed ? 'on' : (c.waiting ? 'wait' : 'off');
+      badge.className = 'badge ' + state;
+      badge.textContent = t(state === 'on' ? 'ctOn' : state === 'wait' ? 'ctWait' : 'ctOff');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ct-toggle ' + (c.allowed ? 'stop' : 'start');
+      btn.textContent = t(c.allowed ? 'ctStop' : 'ctStart');
+      btn.addEventListener('click', () => setAllowed({ chatId: c.chatId }, !c.allowed));
+      li.append(who, badge, btn);
+      ul.append(li);
+    }
+  }
+  async function setAllowed(target, allowed) {
+    const r = await call('POST', '/api/contacts', { ...target, allowed });
+    if (r.status === 400) return toast('tBadPhone');
+    if (r.status !== 200) return toast('tError');
+    toast('tCtSaved');
+    loadContacts();
+  }
+  $('#ct-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    setAllowed({ phone: $('#ct-phone').value }, true);
+    $('#ct-phone').value = '';
+  });
 
   // ---------- flow ----------
   async function connect() {
