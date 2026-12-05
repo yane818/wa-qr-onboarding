@@ -91,7 +91,7 @@ function sessionConfig(idx) {
   return {
     webhooks: [{
       url: `${CFG.internalUrl}/hook/${idx}?k=${CFG.hookSecret}`,
-      events: ['message', 'session.status'],
+      events: ['message', 'message.any', 'session.status'],
     }],
   };
 }
@@ -294,6 +294,34 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true });
   }
 
+  // contacts the AI may talk to
+  if (route === 'GET /api/contacts') {
+    const a = auth(req);
+    if (!a) return send(res, 401, { error: 'unauthorized' });
+    const list = Object.entries(a.acc.contacts || {}).map(([chatId, c]) => ({
+      chatId, name: c.name || null, allowed: !!c.allowed, waiting: !!c.pending,
+      lastAt: c.lastAt || null, changedAt: c.changedAt || null,
+    })).sort((x, y) => (y.allowed - x.allowed) || ((y.lastAt || 0) - (x.lastAt || 0)));
+    return send(res, 200, { contacts: list });
+  }
+  if (route === 'POST /api/contacts') {
+    const a = auth(req);
+    if (!a) return send(res, 401, { error: 'unauthorized' });
+    const body = await readJson(req);
+    let chatId = String(body.chatId || '');
+    if (!chatId) {
+      const digits = String(body.phone || '').replace(/\D/g, '');
+      if (digits.length < 8 || digits.length > 15) return send(res, 400, { error: 'bad_phone' });
+      chatId = digits + '@c.us';
+    }
+    const c = setContact(a.acc, chatId, { allowed: !!body.allowed });
+    if (c.allowed && c.pending && a.acc.slot != null && now() - c.pending.at < 60 * 60000) {
+      const pending = c.pending.evt; delete c.pending; save();
+      forward(pending, a.acc, a.acc.slot);
+    }
+    return send(res, 200, { ok: true });
+  }
+
   return send(res, 404, { error: 'not_found' });
 }
 
@@ -319,9 +347,60 @@ async function hook(req, res, url) {
   const acc = slot && db.accounts[slot.token];
   if (!acc || acc.slot !== idx) return; // nobody owns this container: drop
 
-  if (evt.event === 'session.status' && evt.payload && evt.payload.status === 'WORKING') {
-    activate(slot.token, evt.me || evt.payload.me);
+  const p = evt.payload || {};
+  if (evt.event === 'session.status') {
+    if (p.status === 'WORKING') activate(slot.token, evt.me || p.me);
+    return forward(evt, acc, idx);
   }
+
+  // Owner commands typed from the phone in a client chat: #start / #stop
+  if (evt.event === 'message.any') {
+    if (!p.fromMe) return; // incoming messages are handled by the "message" event
+    const chatId = p.to;
+    const cmd = String(p.body || '').trim().toLowerCase();
+    if (!chatId || isGroup(chatId) || !COMMANDS[cmd]) return;
+    const allowed = COMMANDS[cmd] === 'on';
+    setContact(acc, chatId, { allowed });
+    // erase the command for everyone so the client never sees it
+    waha(idx, 'DELETE', `/api/${REAL_SESSION}/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(p.id)}`)
+      .catch(() => {});
+    console.log(`[${acc.session}] AI ${allowed ? 'ON' : 'OFF'} for ${chatId}`);
+    // answer the client's last unanswered message right away
+    const c = acc.contacts[chatId];
+    if (allowed && c.pending && now() - c.pending.at < 60 * 60000) {
+      const pending = c.pending.evt; delete c.pending; save();
+      return forward(pending, acc, idx);
+    }
+    return;
+  }
+
+  if (evt.event !== 'message' || p.fromMe) return;
+  const chatId = p.from;
+  if (!chatId || isGroup(chatId) || /@(broadcast|newsletter)$/.test(chatId)) return;
+  const c = setContact(acc, chatId, { name: (p._data && (p._data.notifyName || p._data.pushName)) || undefined, lastAt: now() });
+  if (!c.allowed) { c.pending = { at: now(), evt }; save(); return; } // AI stays silent
+  delete c.pending;
+  return forward(evt, acc, idx);
+}
+
+const COMMANDS = { '#start': 'on', '#ia on': 'on', '#ai on': 'on', '#stop': 'off', '#ia off': 'off', '#ai off': 'off' };
+const isGroup = (id) => /@g\.us$/.test(id);
+function setContact(acc, chatId, patch) {
+  acc.contacts = acc.contacts || {};
+  const c = acc.contacts[chatId] = acc.contacts[chatId] || { allowed: false, createdAt: new Date().toISOString() };
+  for (const [k, v] of Object.entries(patch)) if (v !== undefined) c[k] = v;
+  if ('allowed' in patch) c.changedAt = new Date().toISOString();
+  save();
+  return c;
+}
+function chatAllowed(acc, chatId) {
+  if (!chatId) return true;
+  const c = acc.contacts && acc.contacts[chatId];
+  return !!(c && c.allowed);
+}
+
+async function forward(src, acc, idx) {
+  const evt = JSON.parse(JSON.stringify(src));
   evt.session = acc.session;
   evt.metadata = { ...(evt.metadata || {}), accountId: acc.id, accountName: acc.name || '' };
   rewriteMediaUrls(evt.payload, idx);
@@ -374,8 +453,35 @@ async function proxy(req, res, url) {
       } catch (_) {}
     }
     if (idx == null && CFG.pool.length === 1) idx = 0;
+
+    // Calls without a session (n8n "Test credential", /api/version, /api/server/*, /ping...)
+    if (idx == null && req.method === 'GET') {
+      if (/^\/api\/sessions\/?$/.test(p)) {
+        // list the virtual sessions with their real status
+        const list = await Promise.all(Object.entries(db.slots).map(async ([i, s]) => {
+          const acc = db.accounts[s.token];
+          if (!acc || acc.slot !== Number(i)) return null;
+          let st = null;
+          try { st = await getSession(Number(i)); } catch (_) {}
+          return { name: acc.session, status: st ? st.status : 'STOPPED', me: st ? st.me || null : null };
+        }));
+        return send(res, 200, list.filter(Boolean));
+      }
+      idx = 0; // generic info is the same on every container
+    }
   }
   if (idx == null || !CFG.pool[idx]) return send(res, 404, { error: 'unknown_session' });
+
+  // Safety net: never let the AI write to a chat that is not (or no longer) authorised
+  if (req.method === 'POST' && /^\/api\/(send\w*|reply|startTyping|stopTyping|forwardMessage|reaction)$/i.test(p)) {
+    let chatId = null;
+    try { chatId = JSON.parse(bodyOut.toString('utf8')).chatId; } catch (_) {}
+    const s = db.slots[idx];
+    const acc = s && db.accounts[s.token];
+    if (acc && chatId && !chatAllowed(acc, chatId)) {
+      return send(res, 200, { skipped: true, reason: 'ai_not_allowed_for_this_chat' });
+    }
+  }
 
   const search = url.searchParams.toString();
   const headers = { 'X-Api-Key': CFG.wahaKey };

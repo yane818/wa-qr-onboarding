@@ -17,6 +17,15 @@ Navigateur ──► app (server.js) ──► waha-1 … waha-N   (WAHA Core, 1
 - Les URL des vocaux sont réécrites vers `PUBLIC_URL/waha/files/<i>/...` pour que le nœud "Download Voice" fonctionne.
 - Si toutes les places sont prises, la page affiche « Toutes les places sont prises ». Une place se libère quand l'utilisateur se déconnecte, ou s'il retire l'appareil depuis son téléphone.
 
+## Qui reçoit les réponses de l'IA
+
+- Par défaut, **l'IA ne répond à personne**. Les messages des clients non autorisés ne sont pas envoyés à n8n.
+- Dans une conversation WhatsApp (depuis le téléphone), le propriétaire écrit **`#start`** → l'IA répond à ce client (y compris à son dernier message en attente, s'il date de moins d'1 h). **`#stop`** → l'IA s'arrête. Le message de commande est supprimé pour tout le monde.
+- Variantes acceptées : `#ia on` / `#ia off`, `#ai on` / `#ai off`.
+- La page (après connexion) affiche la liste des contacts avec un bouton Activer / Arrêter, et permet d'autoriser un numéro à l'avance.
+- Sécurité : le proxy `/waha` refuse aussi tout envoi de l'IA vers un chat non autorisé (réponse `{"skipped":true}`).
+- Les groupes sont ignorés.
+
 ## Déploiement Coolify (Docker Compose)
 
 1. Ressource → **Build Pack : Docker Compose**, fichier `/docker-compose.yml`.
